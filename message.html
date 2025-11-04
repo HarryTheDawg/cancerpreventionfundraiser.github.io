@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Message — Anniversary</title>
+  <link href="https://fonts.cdnfonts.com/css/celandine" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Dino game overlay */
+    #dino-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      flex-direction: column;
+    }
+
+    #dino-game {
+      background: linear-gradient(to bottom, #ffe1ef, #ffd3e6);
+      width: 600px;
+      max-width: 90%;
+      height: 200px;
+      border-radius: 18px;
+      overflow: hidden;
+      position: relative;
+      border: 3px solid #ff85b3;
+      box-shadow: 0 0 25px rgba(255, 105, 180, 0.4);
+    }
+
+    #closeDino, #restartBtn {
+      background: #ff4f9a;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      margin-top: 18px;
+      font-family: 'Celandine', cursive;
+      cursor: pointer;
+      box-shadow: 0 5px 20px rgba(255,105,180,0.3);
+    }
+
+    #closeDino:hover, #restartBtn:hover {
+      background: #ff77b0;
+      transform: scale(1.05);
+    }
+
+    /* Game elements */
+    #dino {
+      width: 50px;
+      height: 50px;
+      background: #ff6fa8;
+      position: absolute;
+      bottom: 10px;
+      left: 40px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(255, 105, 180, 0.4);
+    }
+
+    #dino::after {
+      content: '💖';
+      position: absolute;
+      top: -20px;
+      left: 10px;
+      font-size: 20px;
+      transform: rotate(-10deg);
+    }
+
+    #cactus {
+      width: 30px;
+      height: 50px;
+      background: #b166ff;
+      position: absolute;
+      bottom: 10px;
+      right: -30px;
+      border-radius: 8px;
+      box-shadow: 0 3px 10px rgba(100,0,150,0.4);
+    }
+
+    #ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      background: #ffb6d1;
+    }
+
+    #score {
+      position: absolute;
+      top: 8px;
+      right: 14px;
+      color: #c04e85;
+      font-family: monospace;
+      font-weight: bold;
+    }
+
+    /* Game Over popup */
+    #gameOverPopup {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      background: rgba(255,255,255,0.95);
+      border-radius: 20px;
+      padding: 20px 30px;
+      text-align: center;
+      color: #c04e85;
+      box-shadow: 0 6px 25px rgba(255,105,180,0.3);
+      max-width: 320px;
+    }
+
+    #gameOverPopup img {
+      width: 150px;
+      height: auto;
+      border-radius: 15px;
+      margin-bottom: 10px;
+    }
+
+    #gameOverPopup h2 {
+      font-family: 'Celandine', cursive;
+      color: #ff5b9f;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+    <h1>My Message For You 💖</h1>
+    <div class="message-box">
+      <p>
+        You’ve made every day brighter and more beautiful. Every laugh, every hug — 
+        they’re my favorite chapters of our story. I’m endlessly grateful for your love.
+        Here’s to us — forever and always 💞
+      </p>
+    </div>
+
+    <div class="nav-row">
+      <button class="nav-btn" data-target="index.html">🏠 Home</button>
+      <button class="nav-btn" data-target="photos.html">📸 Photos</button>
+      <button class="nav-btn" id="openDino">🦖 Play Dino Game</button>
+    </div>
+  </div>
+
+  <!-- Dino Game Overlay -->
+  <div id="dino-overlay">
+    <div id="dino-game">
+      <div id="dino"></div>
+      <div id="cactus"></div>
+      <div id="ground"></div>
+      <div id="score">Score: 0</div>
+    </div>
+    <button id="restartBtn">🔁 Restart</button>
+    <button id="closeDino">❌ Close Game</button>
+
+    <!-- Game Over Popup -->
+    <div id="gameOverPopup">
+      <img id="popupImg" src="" alt="Surprise">
+      <h2 id="popupTitle"></h2>
+      <p id="popupText"></p>
+    </div>
+  </div>
+
+  <script>
+    // Navigation
+    document.querySelectorAll('.nav-btn[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        parent.postMessage('navigate:' + btn.getAttribute('data-target'), '*');
+      });
+    });
+
+    // Elements
+    const overlay = document.getElementById('dino-overlay');
+    const openBtn = document.getElementById('openDino');
+    const closeBtn = document.getElementById('closeDino');
+    const restartBtn = document.getElementById('restartBtn');
+    const dino = document.getElementById('dino');
+    const cactus = document.getElementById('cactus');
+    const scoreText = document.getElementById('score');
+    const popup = document.getElementById('gameOverPopup');
+    const popupImg = document.getElementById('popupImg');
+    const popupTitle = document.getElementById('popupTitle');
+    const popupText = document.getElementById('popupText');
+
+    let jumping = false;
+    let score = 0;
+    let baseSpeed = 4;
+    let speed = baseSpeed;
+    let gameOver = false;
+
+    const popups = [
+      { img: 'heart1.png', title: 'Game over po. 💘', text: 'Pero I aint over you ayiiieut.' },
+      { img: 'heart2.png', title: 'Try Again', text: 'Yes we tried many times yet ur still mine' },
+      { img: 'heart3.png', title: 'Gusto subok', text: 'Ayaw subo?' }
+    ];
+
+    openBtn.addEventListener('click', () => {
+      overlay.style.display = 'flex';
+      resetGame();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      overlay.style.display = 'none';
+      popup.style.display = 'none';
+    });
+
+    restartBtn.addEventListener('click', resetGame);
+
+    // Jump logic
+    function jump() {
+      if (jumping || gameOver) return;
+      jumping = true;
+      let pos = 0;
+      const up = setInterval(() => {
+        if (pos >= 90) {
+          clearInterval(up);
+          const down = setInterval(() => {
+            if (pos <= 0) {
+              clearInterval(down);
+              jumping = false;
+            }
+            pos -= 5;
+            dino.style.bottom = pos + 10 + 'px';
+          }, 20);
+        }
+        pos += 5;
+        dino.style.bottom = pos + 10 + 'px';
+      }, 20);
+    }
+
+    // Controls (keyboard + click + touch)
+    document.addEventListener('keydown', e => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') jump();
+    });
+    document.addEventListener('click', () => jump());
+    document.addEventListener('touchstart', () => jump());
+
+    // Reset game
+    function resetGame() {
+      popup.style.display = 'none';
+      score = 0;
+      speed = baseSpeed;
+      gameOver = false;
+      scoreText.textContent = 'Score: 0';
+      cactus.style.left = '600px';
+      moveCactus();
+    }
+
+    // Move cactus and manage difficulty
+    function moveCactus() {
+      let cactusLeft = 600;
+      const move = setInterval(() => {
+        if (gameOver) { clearInterval(move); return; }
+
+        cactusLeft -= speed;
+        cactus.style.left = cactusLeft + 'px';
+
+        if (cactusLeft < -30) {
+          cactusLeft = 600 + Math.random() * 300;
+          score++;
+          scoreText.textContent = 'Score: ' + score;
+
+          // Difficulty scaling
+          if (score <= 8) speed = baseSpeed;
+          else if (score <= 15) speed = baseSpeed * 2;
+          else speed = baseSpeed * 3;
+        }
+
+        const dinoBottom = parseInt(window.getComputedStyle(dino).bottom);
+        if (cactusLeft < 70 && cactusLeft > 30 && dinoBottom < 40) {
+          gameOver = true;
+          showGameOverPopup();
+          scoreText.textContent = '💔 Game Over! Score: ' + score;
+        }
+      }, 20);
+    }
+
+    // Show random romantic popup
+    function showGameOverPopup() {
+      const pick = popups[Math.floor(Math.random() * popups.length)];
+      popupImg.src = pick.img;
+      popupTitle.textContent = pick.title;
+      popupText.textContent = pick.text;
+      popup.style.display = 'flex';
+    }
+  </script>
+</body>
+</html>

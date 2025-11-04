@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Our Anniversary — Main</title>
+  <link href="https://fonts.cdnfonts.com/css/celandine" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background-color: black;
+    }
+
+    #frame {
+      width: 100%;
+      height: 100vh;
+      border: none;
+      display: block;
+      transition: opacity 0.5s ease;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .ctl-btn {
+      background: rgba(255,105,180,0.9);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-family: 'Celandine', cursive;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(255,105,180,0.25);
+    }
+
+    .ctl-btn:hover { transform: scale(1.03); }
+    #mute-toggle { background: rgba(255,255,255,0.1); color: #fff; }
+
+    /* ===== Jumpscare Overlay ===== */
+    #jumpscare {
+      position: fixed;
+      inset: 0;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 10000;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+
+    #jumpscare video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: none;
+      outline: none;
+      pointer-events: none;
+    }
+
+    #jumpscare.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===== Jumpscare Video ===== -->
+  <div id="jumpscare">
+    <video id="jumpscareVideo" playsinline preload="auto">
+      <source src="videos/jumpscare.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <!-- ===== Background music ===== -->
+  <audio id="bg-audio" src="song.mp3" loop preload="auto"></audio>
+
+  <!-- ===== Music controls ===== -->
+  <div id="controls">
+    <button class="ctl-btn" id="play-btn">▶ Play</button>
+    <button class="ctl-btn" id="mute-toggle">🔈 Mute</button>
+  </div>
+
+  <!-- ===== Iframe ===== -->
+  <iframe id="frame" src="index.html" title="Anniversary content"></iframe>
+
+  <script>
+    const audio = document.getElementById('bg-audio');
+    const playBtn = document.getElementById('play-btn');
+    const muteBtn = document.getElementById('mute-toggle');
+    const frame = document.getElementById('frame');
+    const jumpscare = document.getElementById('jumpscare');
+    const jumpscareVideo = document.getElementById('jumpscareVideo');
+    const controls = document.getElementById('controls');
+
+    // === Autoplay jumpscare first ===
+    async function playJumpscare() {
+      try {
+        jumpscareVideo.volume = 1;
+        await jumpscareVideo.play();
+      } catch {
+        jumpscare.addEventListener('click', () => jumpscareVideo.play(), { once: true });
+      }
+    }
+
+    playJumpscare();
+
+    // === After jumpscare ends ===
+    jumpscareVideo.addEventListener('ended', () => {
+      jumpscare.classList.add('hidden');
+      frame.style.opacity = 1;
+      frame.style.visibility = 'visible';
+      controls.style.opacity = 1;
+    });
+
+    // === Music control logic ===
+    if (sessionStorage.getItem('musicPlaying') === 'true') {
+      audio.play().catch(()=>{});
+      playBtn.textContent = '⏸ Pause';
+    }
+
+    if (sessionStorage.getItem('musicMuted') === 'true') {
+      audio.muted = true;
+      muteBtn.textContent = '🔇 Muted';
+    }
+
+    playBtn.addEventListener('click', async () => {
+      if (audio.paused) {
+        try { await audio.play(); } catch(e) {}
+        playBtn.textContent = '⏸ Pause';
+        sessionStorage.setItem('musicPlaying', 'true');
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶ Play';
+        sessionStorage.setItem('musicPlaying', 'false');
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? '🔇 Muted' : '🔈 Mute';
+      sessionStorage.setItem('musicMuted', audio.muted ? 'true' : 'false');
+    });
+
+    // === Navigation from iframe ===
+    window.addEventListener('message', (e) => {
+      if (!e.data) return;
+      if (typeof e.data === 'string' && e.data.startsWith('navigate:')) {
+        const page = e.data.replace('navigate:', '');
+        frame.style.opacity = 0;
+        setTimeout(() => {
+          frame.src = page;
+          frame.onload = () => frame.style.opacity = 1;
+        }, 300);
+      }
+    });
+
+    window.toggleMusic = function() {
+      if (audio.paused) {
+        audio.play().catch(()=>{});
+        playBtn.textContent = '⏸ Pause';
+        sessionStorage.setItem('musicPlaying', 'true');
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶ Play';
+        sessionStorage.setItem('musicPlaying', 'false');
+      }
+    };
+  </script>
+</body>
+</html>
+
+

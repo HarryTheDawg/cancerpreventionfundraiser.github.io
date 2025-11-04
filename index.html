@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Our Anniversary — Home</title>
+  <link href="https://fonts.cdnfonts.com/css/celandine" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: black;
+      overflow-x: hidden;
+      font-family: 'Celandine', cursive;
+    }
+
+    /* ===== MAIN PAGE ===== */
+    #main {
+      text-align: center;
+      background: url('background.png') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+      height: 100%;
+      overflow-y: auto;
+      padding-bottom: 50px;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-top: 60px;
+      color: #ffc7dd;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+
+    .subtitle {
+      font-size: 1.2rem;
+      color: #ffe9f4;
+      margin-top: 10px;
+    }
+
+    .nav-row {
+      margin-top: 30px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: rgba(255, 105, 180, 0.9);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 28px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.05rem;
+      box-shadow: 0 8px 30px rgba(255, 105, 180, 0.18);
+      transition: transform 0.2s;
+    }
+
+    .nav-btn:hover {
+      transform: scale(1.05);
+      background: #ff4480;
+    }
+
+    .video-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 50px;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .video-frame,
+    .side-video {
+      border: 6px solid #ff8fc3;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 25px rgba(255, 105, 180, 0.6);
+      background-color: rgba(0, 0, 0, 0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .video-frame:hover,
+    .side-video:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px rgba(255, 105, 180, 0.8);
+    }
+
+    .video-frame video,
+    .side-video video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    .video-frame { width: 300px; height: 200px; }
+    .side-video { width: 220px; height: 380px; }
+
+    @media (max-width: 800px) {
+      .video-wrapper { flex-direction: column; }
+      .side-video { width: 240px; height: 420px; }
+      .video-frame { width: 260px; height: 180px; }
+      h1 { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="main">
+    <h1>Happy Anniversary 💖</h1>
+    <div class="subtitle">Every moment with you is my favorite memory.</div>
+
+    <div class="nav-row">
+      <button class="nav-btn" onclick="window.location.href='photos.html'">📸 Our Photos</button>
+      <button class="nav-btn" onclick="window.location.href='message.html'">💌 My Message</button>
+    </div>
+
+    <div class="video-wrapper">
+      <div class="side-video">
+        <video autoplay muted loop playsinline>
+          <source src="videos/vertical1.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="video-frame">
+        <video autoplay muted loop playsinline>
+          <source src="videos/video3.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="side-video">
+        <video autoplay muted loop playsinline>
+          <source src="videos/vertical2.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
